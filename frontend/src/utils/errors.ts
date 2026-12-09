@@ -5,9 +5,17 @@ export function parseApiError(e: unknown): { message: string; fields: Record<str
   if (!isAxiosError(e)) return { message: 'Something went wrong. Please try again.', fields: {} }
   if (!e.response) return { message: 'Cannot reach the server. Is the backend running?', fields: {} }
 
-  const data = e.response.data as unknown
+  const raw = e.response.data as unknown
   const fields: Record<string, string> = {}
   let message = ''
+
+  // Backend wraps errors as { error: { code, message, details } } (see backend/config/exceptions.py).
+  let data: unknown = raw
+  if (raw && typeof raw === 'object' && 'error' in raw) {
+    const env = (raw as { error: { message?: string; details?: unknown } }).error
+    if (env?.message) message = env.message
+    data = env?.details ?? {}
+  }
 
   if (data && typeof data === 'object') {
     for (const [key, val] of Object.entries(data as Record<string, unknown>)) {

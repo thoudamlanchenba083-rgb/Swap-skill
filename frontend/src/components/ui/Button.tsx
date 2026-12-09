@@ -14,7 +14,7 @@ const variants = {
   danger: 'bg-red-600 text-white hover:bg-red-700',
 }
 
-export default function Button({ variant = 'primary', size = 'md', loading, disabled, className = '', children, ...rest }: Props) {
+export function Button({ variant = 'primary', size = 'md', loading, disabled, className = '', children, ...rest }: Props) {
   return (
     <button
       disabled={disabled || loading}
@@ -28,3 +28,5 @@ export default function Button({ variant = 'primary', size = 'md', loading, disa
     </button>
   )
 }
+
+export default Button

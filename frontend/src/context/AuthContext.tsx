@@ -7,6 +7,7 @@ interface AuthState {
   user: AuthUser | null
   profile: Profile | null
   loading: boolean
+  isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   refreshProfile: () => Promise<void>
@@ -43,5 +44,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokens.clear(); setUser(null); setProfile(null)
   }
 
-  return <Ctx.Provider value={{ user, profile, loading, login, logout, refreshProfile }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ user, profile, loading, isAuthenticated: !!user, login, logout, refreshProfile }}>{children}</Ctx.Provider>
 }

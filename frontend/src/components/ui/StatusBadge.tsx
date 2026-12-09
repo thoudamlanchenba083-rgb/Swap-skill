@@ -7,7 +7,7 @@ const styles: Record<string, string> = {
   completed: 'bg-emerald-100 text-emerald-800',
 }
 
-export default function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({ status }: { status: string }) {
   const key = status.toLowerCase()
   return (
     <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${styles[key] ?? 'bg-zinc-100 text-zinc-700'}`}>
@@ -15,3 +15,5 @@ export default function StatusBadge({ status }: { status: string }) {
     </span>
   )
 }
+
+export default StatusBadge

@@ -2,7 +2,7 @@ import { forwardRef, type SelectHTMLAttributes } from 'react'
 
 type Props = SelectHTMLAttributes<HTMLSelectElement> & { label?: string; error?: string }
 
-const Select = forwardRef<HTMLSelectElement, Props>(({ label, error, className = '', id, children, ...rest }, ref) => {
+export const Select = forwardRef<HTMLSelectElement, Props>(({ label, error, className = '', id, children, ...rest }, ref) => {
   const selectId = id ?? rest.name
   return (
     <div className="space-y-1">

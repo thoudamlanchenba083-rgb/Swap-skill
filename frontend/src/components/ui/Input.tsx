@@ -2,7 +2,7 @@ import { forwardRef, type InputHTMLAttributes } from 'react'
 
 type Props = InputHTMLAttributes<HTMLInputElement> & { label?: string; error?: string }
 
-const Input = forwardRef<HTMLInputElement, Props>(({ label, error, className = '', id, ...rest }, ref) => {
+export const Input = forwardRef<HTMLInputElement, Props>(({ label, error, className = '', id, ...rest }, ref) => {
   const inputId = id ?? rest.name
   return (
     <div className="space-y-1">
