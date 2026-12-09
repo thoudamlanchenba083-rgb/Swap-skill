@@ -105,7 +105,7 @@ To enable parallel development without merge conflicts, each track owns specific
 - **Phase 3 (Days 7–9)**: Authentication & Profiles (JWT, college email allow-list, permissions) *(Implemented)*
 - **Phase 4 (Days 10–12)**: Skill Management & Discovery *(Implemented)*
 - **Phase 5 (Days 13–16)**: Matching Engine *(Implemented; availability factor stubbed until Phase 7)*
-- **Phase 6 (Days 17–18)**: Exchange Workflow
+- **Phase 6 (Days 17–18)**: Exchange Workflow *(Implemented)*
 - **Phase 7 (Days 19–21)**: Availability & Sessions
 - **Phase 8 (Days 22–23)**: Reviews & Dashboard
 - **Phase 9 (Days 24–31)**: Frontend Integration
