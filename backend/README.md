@@ -1,34 +1,58 @@
 # SkillSwap Backend
 
-> **Status:** Phase 1 Complete (Planning & Design). Django project scaffolding begins in **Phase 2 – Backend Foundation**.
+> **Status:** Phase 2 Complete (Backend Foundation & Day 0 Schema/Auth Contract).
 
-## Planned Architecture (`Phase 2+`)
+## Architecture
 
 ```text
 backend/
 ├── config/
 │   ├── settings/
-│   │   ├── base.py
-│   │   ├── dev.py
-│   │   └── prod.py
-│   ├── urls.py
+│   │   ├── base.py     # Shared Django, DRF, SimpleJWT, Spectacular, CORS settings
+│   │   ├── dev.py      # Development overrides & console email backend
+│   │   └── prod.py     # Production security (HTTPS, HSTS, PostgreSQL, SMTP)
+│   ├── urls.py         # /django-admin/, /api/v1/health/, /api/v1/auth/, /api/schema/, /api/docs/
 │   ├── asgi.py
 │   └── wsgi.py
 ├── apps/
-│   ├── accounts/       # Track 1: Custom User, JWT auth, email verification, college domain allow-list
-│   ├── profiles/       # Track 1: StudentProfile, avatar upload, onboarding, settings
-│   ├── skills/         # Track 2: SkillCategory, Skill, StudentSkill (offered/wanted)
-│   ├── discovery/      # Track 2: Full-text / trigram search, filters, sorting, pagination
-│   ├── matching/       # Track 2: Weighted heuristic matching engine (services.py)
-│   ├── exchanges/      # Track 3: ExchangeRequest, ExchangeRequestSkill, state machine
-│   ├── scheduling/     # Track 3: AvailabilitySlot, Session booking, UTC overlap checks
-│   ├── reviews/        # Track 4: Review submission, rating aggregation, dashboard KPIs
-│   ├── notifications/  # Track 4: Notification storage (MVP writes; V2 endpoints & Celery)
-│   ├── moderation/     # Track 1 (base) / Track 4 (V2 admin): UserBlock, ModerationReport
-│   └── analytics/      # Track 4: AuditLog & V2 platform analytics
+│   ├── accounts/       # User, AllowedCollegeDomain, EmailVerificationToken, JWT stub, permissions, seed_data
+│   ├── profiles/       # StudentProfile
+│   ├── skills/         # SkillCategory, Skill, StudentSkill
+│   ├── discovery/      # Track 2 (Phase 4)
+│   ├── matching/       # Track 2 (Phase 5; Day 0 services.py stub)
+│   ├── exchanges/      # ExchangeRequest, ExchangeRequestSkill
+│   ├── scheduling/     # AvailabilitySlot, Session (Day 0 get_availability_overlap stub)
+│   ├── reviews/        # Review
+│   ├── notifications/  # Notification
+│   ├── moderation/     # UserBlock, ModerationReport
+│   └── analytics/      # AuditLog
 ├── manage.py
-├── requirements.txt
-└── pytest.ini
+├── pyproject.toml      # Ruff lint/isort configuration
+├── pytest.ini
+└── requirements.txt
 ```
 
-See [docs/SRS.md](../docs/SRS.md) and [docs/diagrams/er_diagram.md](../docs/diagrams/er_diagram.md) for the complete 16-table schema and endpoint specifications.
+## Local Setup & Verification
+
+```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+
+pip install -r requirements.txt
+cp .env.example .env
+
+# Optional: start local PostgreSQL 17 via Docker from repo root
+# docker compose up -d
+
+python manage.py migrate
+python manage.py seed_data
+python manage.py runserver
+
+# Run lint, migration check, and tests
+ruff check .
+python manage.py makemigrations --check --dry-run
+pytest --cov=apps --cov-report=term-missing
+```
