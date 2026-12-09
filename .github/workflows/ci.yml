@@ -55,6 +55,9 @@ jobs:
       - name: Lint with Ruff
         run: ruff check .
 
+      - name: Check formatting
+        run: ruff format --check .
+
       - name: Check migrations are up to date
         run: python manage.py makemigrations --check --dry-run
 
@@ -65,4 +68,6 @@ jobs:
         run: python manage.py seed_data
 
       - name: Run pytest suite
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
         run: pytest --cov=apps --cov-report=term-missing

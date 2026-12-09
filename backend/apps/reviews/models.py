@@ -1,4 +1,5 @@
 """Reviews models: Review."""
+
 import uuid
 
 from django.conf import settings

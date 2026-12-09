@@ -1,4 +1,5 @@
 """Admin registrations for skills."""
+
 from django.contrib import admin
 
 from .models import Skill, SkillCategory, StudentSkill

@@ -1,4 +1,5 @@
 """Skills models: SkillCategory, Skill, StudentSkill."""
+
 import uuid
 
 from django.conf import settings
@@ -45,14 +46,14 @@ class Skill(models.Model):
             models.Index(fields=["category", "normalized_name"], name="idx_skills_cat_norm"),
         ]
 
+    def __str__(self) -> str:
+        return self.name
+
     def save(self, *args, **kwargs):
         if self.name:
             self.name = " ".join(self.name.split())
             self.normalized_name = self.name.lower()
         super().save(*args, **kwargs)
-
-    def __str__(self) -> str:
-        return self.name
 
 
 class StudentSkill(models.Model):
@@ -97,7 +98,9 @@ class StudentSkill(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=["skill_type", "skill", "student"], name="idx_ss_type_skill_student"),
+            models.Index(
+                fields=["skill_type", "skill", "student"], name="idx_ss_type_skill_student"
+            ),
             models.Index(fields=["student", "skill_type"], name="idx_ss_student_type"),
         ]
 

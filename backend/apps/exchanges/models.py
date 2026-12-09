@@ -1,4 +1,5 @@
 """Exchanges models: ExchangeRequest, ExchangeRequestSkill."""
+
 import uuid
 
 from django.conf import settings

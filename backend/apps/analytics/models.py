@@ -1,4 +1,5 @@
 """Analytics models: AuditLog."""
+
 import uuid
 
 from django.conf import settings

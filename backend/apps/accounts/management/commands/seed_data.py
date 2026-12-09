@@ -1,4 +1,5 @@
 """Idempotent seed command for skill categories, skills, domains, students, and availability."""
+
 from datetime import time
 from decimal import Decimal
 
@@ -14,7 +15,9 @@ from apps.skills.models import Skill, SkillCategory, StudentSkill
 class Command(BaseCommand):
     """Seed sample college domains, skill categories, skills, students, and availability slots."""
 
-    help = "Seed initial SkillSwap data (domains, categories, skills, sample students, availability)."
+    help = (
+        "Seed initial SkillSwap data (domains, categories, skills, sample students, availability)."
+    )
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -31,12 +34,32 @@ class Command(BaseCommand):
             )
 
         categories_data = [
-            ("Programming", "programming", "Software development, algorithms, and backend/frontend frameworks."),
+            (
+                "Programming",
+                "programming",
+                "Software development, algorithms, and backend/frontend frameworks.",
+            ),
             ("Design", "design", "UI/UX design, prototyping, visual systems, and graphic design."),
-            ("Data Science", "data-science", "Machine learning, data analysis, SQL, and visualization."),
-            ("Communication", "communication", "Public speaking, technical writing, and presentation skills."),
-            ("Mathematics", "mathematics", "Linear algebra, calculus, probability, and discrete math."),
-            ("Languages", "languages", "Spoken and written languages for academic and career growth."),
+            (
+                "Data Science",
+                "data-science",
+                "Machine learning, data analysis, SQL, and visualization.",
+            ),
+            (
+                "Communication",
+                "communication",
+                "Public speaking, technical writing, and presentation skills.",
+            ),
+            (
+                "Mathematics",
+                "mathematics",
+                "Linear algebra, calculus, probability, and discrete math.",
+            ),
+            (
+                "Languages",
+                "languages",
+                "Spoken and written languages for academic and career growth.",
+            ),
         ]
         categories: dict[str, SkillCategory] = {}
         for name, slug, desc in categories_data:
@@ -105,7 +128,10 @@ class Command(BaseCommand):
                 "timezone": "UTC",
                 "avg_rating": Decimal("4.70"),
                 "review_count": 3,
-                "offered": [("Django", 4, "Built 3 production REST backends"), ("PostgreSQL", 4, "Query tuning")],
+                "offered": [
+                    ("Django", 4, "Built 3 production REST backends"),
+                    ("PostgreSQL", 4, "Query tuning"),
+                ],
                 "wanted": [("React", 3, "Frontend state management")],
                 "slots": [(2, time(14, 0), time(16, 0)), (5, time(10, 0), time(12, 0))],
             },
@@ -119,7 +145,10 @@ class Command(BaseCommand):
                 "timezone": "America/Los_Angeles",
                 "avg_rating": Decimal("4.90"),
                 "review_count": 7,
-                "offered": [("Figma", 5, "Design systems lead"), ("UI-UX", 5, "User research & wireframing")],
+                "offered": [
+                    ("Figma", 5, "Design systems lead"),
+                    ("UI-UX", 5, "User research & wireframing"),
+                ],
                 "wanted": [("React", 2, "Interactive component prototyping")],
                 "slots": [(0, time(18, 0), time(20, 0)), (4, time(18, 0), time(20, 0))],
             },
@@ -133,7 +162,10 @@ class Command(BaseCommand):
                 "timezone": "Asia/Kolkata",
                 "avg_rating": Decimal("4.60"),
                 "review_count": 2,
-                "offered": [("Machine Learning", 4, "Kaggle notebooks & PyTorch"), ("Linear Algebra", 5, "Peer tutor")],
+                "offered": [
+                    ("Machine Learning", 4, "Kaggle notebooks & PyTorch"),
+                    ("Linear Algebra", 5, "Peer tutor"),
+                ],
                 "wanted": [("Public Speaking", 3, "Conference talk prep")],
                 "slots": [(2, time(12, 0), time(14, 0)), (6, time(9, 0), time(11, 0))],
             },
@@ -147,7 +179,10 @@ class Command(BaseCommand):
                 "timezone": "UTC",
                 "avg_rating": Decimal("0.00"),
                 "review_count": 0,
-                "offered": [("Python", 4, "Scientific computing in NumPy"), ("Linear Algebra", 4, "Math lab mentor")],
+                "offered": [
+                    ("Python", 4, "Scientific computing in NumPy"),
+                    ("Linear Algebra", 4, "Math lab mentor"),
+                ],
                 "wanted": [("Spanish", 2, "Conversational practice")],
                 "slots": [(1, time(16, 0), time(17, 30)), (5, time(15, 0), time(17, 0))],
             },

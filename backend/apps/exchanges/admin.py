@@ -1,4 +1,5 @@
 """Admin registrations for exchanges."""
+
 from django.contrib import admin
 
 from .models import ExchangeRequest, ExchangeRequestSkill

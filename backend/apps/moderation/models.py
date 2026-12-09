@@ -1,4 +1,5 @@
 """Moderation models: UserBlock, ModerationReport."""
+
 import uuid
 
 from django.conf import settings

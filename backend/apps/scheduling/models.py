@@ -1,4 +1,5 @@
 """Scheduling models: AvailabilitySlot, Session."""
+
 import uuid
 
 from django.conf import settings
@@ -35,11 +36,15 @@ class AvailabilitySlot(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=["student", "day_of_week", "is_active"], name="idx_avail_student_day_active"),
+            models.Index(
+                fields=["student", "day_of_week", "is_active"], name="idx_avail_student_day_active"
+            ),
         ]
 
     def __str__(self) -> str:
-        return f"{self.student.email} day={self.day_of_week} {self.start_time_utc}-{self.end_time_utc}"
+        return (
+            f"{self.student.email} day={self.day_of_week} {self.start_time_utc}-{self.end_time_utc}"
+        )
 
 
 class Session(models.Model):
