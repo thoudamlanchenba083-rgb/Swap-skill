@@ -100,9 +100,9 @@ To enable parallel development without merge conflicts, each track owns specific
 
 ## Implementation Roadmap Summary
 
-- **Phase 1 (Days 1–3)**: Planning & Design *(Current Phase)*
+- **Phase 1 (Days 1–3)**: Planning & Design *(Complete)*
 - **Phase 2 (Days 4–6)**: Backend Foundation (Django, 11 apps, 16-table schema, seed command, CI)
-- **Phase 3 (Days 7–9)**: Authentication & Profiles (JWT, college email allow-list, permissions)
+- **Phase 3 (Days 7–9)**: Authentication & Profiles (JWT, college email allow-list, permissions) *(Implemented)*
 - **Phase 4 (Days 10–12)**: Skill Management & Discovery
 - **Phase 5 (Days 13–16)**: Matching Engine
 - **Phase 6 (Days 17–18)**: Exchange Workflow
