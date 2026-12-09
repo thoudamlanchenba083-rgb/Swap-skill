@@ -7,6 +7,9 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import VerifyEmail from './pages/VerifyEmail'
 import Onboarding from './pages/Onboarding'
+import MySkills from './pages/MySkills'
+import Profile from './pages/Profile'
+import PublicProfile from './pages/PublicProfile'
 
 const P = (title: string) => <Placeholder title={title} />
 
@@ -22,13 +25,13 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={P('Dashboard')} />
           <Route path="/explore" element={P('Explore')} />
-          <Route path="/skills" element={P('My Skills')} />
+          <Route path="/skills" element={<MySkills />} />
           <Route path="/matches" element={P('Matches')} />
           <Route path="/requests" element={P('Requests')} />
           <Route path="/sessions" element={P('Sessions')} />
           <Route path="/reviews" element={P('Reviews')} />
-          <Route path="/profile" element={P('Profile')} />
-          <Route path="/students/:id" element={P('Public Profile')} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/students/:id" element={<PublicProfile />} />
           <Route path="/settings" element={P('Settings')} />
         </Route>
       </Route>
