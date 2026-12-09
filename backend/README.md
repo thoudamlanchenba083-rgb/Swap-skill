@@ -8,6 +8,8 @@
 > migrations, so drop and re-create your local database (`docker compose down -v`, or delete
 > `db.sqlite3`) before running `python manage.py migrate` and `python manage.py seed_data`.
 
+**Phase 4 (Skills & Discovery)** is also merged: skills catalogue, student skills and discovery search.
+
 ## Quick start
 
 ```bash
@@ -65,3 +67,51 @@ backend/
 ```
 
 See [docs/SRS.md](../docs/SRS.md) and [docs/diagrams/er_diagram.md](../docs/diagrams/er_diagram.md).
+See [docs/SRS.md](../docs/SRS.md) and [docs/diagrams/er_diagram.md](../docs/diagrams/er_diagram.md) for the complete 16-table schema and endpoint specifications.
+
+
+---
+
+## Phase 4 – Skills & Discovery (Track 2)
+
+### Run it (PowerShell)
+
+```powershell
+cd backend
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env          # then point DATABASE_URL at your local PostgreSQL
+python manage.py migrate
+python manage.py seed_skills
+python -m pytest
+```
+
+PostgreSQL is **required** (trigram search + GIN index; the `pg_trgm` extension is created by the skills migration, which needs a DB user allowed to `CREATE EXTENSION`).
+
+### Endpoints (all under `/api/v1/`, student JWT required)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `skills/categories/` | Active categories |
+| GET / POST | `skills/` | `?q=` substring, `?category=` (uuid or slug). POST is a case-insensitive get-or-create (201 new, 200 existing) |
+| GET / POST | `skills/my/` | `?type=offered\|wanted`. POST takes `skill_id` **or** `skill_name`(+`category_id`), `skill_type`, `proficiency_level` 1-5, `teaching_experience` (offered), `learning_objective` (wanted) |
+| GET / PATCH / DELETE | `skills/my/{id}/` | Owner only (403 otherwise). Skill and type are immutable; delete and re-add instead |
+| GET | `discover/` | `q`, `category`, `proficiency_min`, `college`, `skill_type` (default `offered`), `sort` (`relevance`\|`rating`), `page`, `page_size` (max 50) |
+
+Discovery excludes the requester, unverified/inactive/non-student accounts, and blocked users. It uses a constant number of queries per request and returns public profile fields only.
+
+### Integration notes
+
+- Blocked users: discovery calls `apps.moderation.services.get_blocked_user_ids(user)` if that module exists (return ids blocked by **or** blocking `user`); until then nobody is blocked.
+- `apps.skills.services` is the supported interface for other apps (`get_or_create_skill`, `add_student_skill`, `normalize_skill_name`).
+- Not included: trigram index on `student_profiles.full_name`. Not needed at 1,000 students, worth adding later.
+
+### Demo data
+
+```powershell
+python manage.py seed_discovery_demo --students 1000   # demo users, password: demo-pass-123
+```
+
+### Phase 4 exit-criteria check
+
+`pytest apps/discovery -s` seeds 1,000 students and asserts every discovery query is under 300 ms (measured 11-20 ms locally on PostgreSQL 16), plus a test that query count does not grow with result size.

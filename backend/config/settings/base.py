@@ -1,4 +1,4 @@
-"""Base settings shared by every environment."""
+﻿"""Base settings shared by every environment."""
 
 from datetime import timedelta
 from pathlib import Path
@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
+    "django.contrib.postgres",
     "django_filters",
     "drf_spectacular",
     # local apps (Track 1)
