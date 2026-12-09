@@ -1,4 +1,5 @@
-"""Phase 2 foundation tests: health check, OpenAPI schema, JWT stub, permissions, and seed command."""
+"""Foundation tests: health check, OpenAPI schema, JWT login, permissions, seed command."""
+
 import pytest
 from django.core.management import call_command
 from django.urls import reverse
@@ -51,7 +52,7 @@ def test_seed_data_command_is_idempotent():
 def test_jwt_login_and_day0_permissions():
     call_command("seed_data")
     client = APIClient()
-    login_url = reverse("accounts:token-obtain-pair")
+    login_url = reverse("auth-login")
 
     resp = client.post(
         login_url,

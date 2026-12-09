@@ -1,42 +1,31 @@
-"""Profiles models: StudentProfile."""
 import uuid
-from decimal import Decimal
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 
 class StudentProfile(models.Model):
-    """Student profile holding public and private account metadata."""
-
     class CollegePreference(models.TextChoices):
-        ANY = "any", "Any College"
-        SAME_COLLEGE = "same_college", "Same College Only"
+        ANY = "any", "Any college"
+        SAME_COLLEGE = "same_college", "Same college only"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="profile",
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile"
     )
-    full_name = models.CharField(max_length=150, db_index=True)
-    college_name = models.CharField(max_length=255, blank=True, default="", db_index=True)
-    department = models.CharField(max_length=150, blank=True, default="")
+    full_name = models.CharField(max_length=150)
+    college_name = models.CharField(max_length=255, blank=True)
+    department = models.CharField(max_length=150, blank=True)
     graduation_year = models.PositiveSmallIntegerField(null=True, blank=True)
-    bio = models.TextField(blank=True, default="")
-    avatar = models.ImageField(upload_to="avatars/", null=True, blank=True)
+    bio = models.TextField(max_length=1000, blank=True)
+    avatar_url = models.CharField(max_length=500, blank=True)
     college_preference = models.CharField(
-        max_length=20,
-        choices=CollegePreference.choices,
-        default=CollegePreference.ANY,
+        max_length=20, choices=CollegePreference.choices, default=CollegePreference.ANY
     )
     timezone = models.CharField(max_length=64, default="UTC")
-    avg_rating = models.DecimalField(
-        max_digits=3,
-        decimal_places=2,
-        default=Decimal("0.00"),
-        db_index=True,
-    )
+    # Maintained by the reviews app (Phase 8); read by matching factor R.
+    avg_rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
     review_count = models.PositiveIntegerField(default=0)
     onboarding_completed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -46,17 +35,14 @@ class StudentProfile(models.Model):
         db_table = "student_profiles"
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(college_preference__in=["any", "same_college"]),
-                name="chk_profile_college_pref_valid",
+                condition=Q(avg_rating__gte=0) & Q(avg_rating__lte=5),
+                name="profile_avg_rating_range",
             ),
             models.CheckConstraint(
-                condition=models.Q(avg_rating__gte=Decimal("0.00"), avg_rating__lte=Decimal("5.00")),
-                name="chk_profile_avg_rating_bounds",
+                condition=Q(college_preference__in=["any", "same_college"]),
+                name="profile_college_pref_valid",
             ),
         ]
-        indexes = [
-            models.Index(fields=["college_name", "avg_rating"], name="idx_profile_college_rating"),
-        ]
 
-    def __str__(self) -> str:
-        return f"{self.full_name} ({self.user.email})"
+    def __str__(self):
+        return self.full_name

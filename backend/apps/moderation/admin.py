@@ -1,4 +1,5 @@
 """Admin registrations for moderation."""
+
 from django.contrib import admin
 
 from .models import ModerationReport, UserBlock

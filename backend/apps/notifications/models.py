@@ -1,4 +1,5 @@
 """Notifications models: Notification."""
+
 import uuid
 
 from django.conf import settings

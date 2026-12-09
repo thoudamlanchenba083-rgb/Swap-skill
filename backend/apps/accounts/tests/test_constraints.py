@@ -1,4 +1,5 @@
 """Database constraint tests verifying Phase 2 schema integrity rules."""
+
 from datetime import time, timedelta
 
 import pytest
@@ -52,14 +53,18 @@ def test_exchange_request_no_self_request_and_no_duplicate_pending():
     ExchangeRequest.objects.create(sender=u1, receiver=u2, status=ExchangeRequest.Status.PENDING)
     with pytest.raises(IntegrityError):
         with transaction.atomic():
-            ExchangeRequest.objects.create(sender=u1, receiver=u2, status=ExchangeRequest.Status.PENDING)
+            ExchangeRequest.objects.create(
+                sender=u1, receiver=u2, status=ExchangeRequest.Status.PENDING
+            )
 
 
 @pytest.mark.django_db
 def test_review_unique_per_session_reviewer_and_no_self_review():
     u1 = User.objects.create_user(email="r1@mit.edu", password="Pass1234!", is_verified=True)
     u2 = User.objects.create_user(email="r2@mit.edu", password="Pass1234!", is_verified=True)
-    req = ExchangeRequest.objects.create(sender=u1, receiver=u2, status=ExchangeRequest.Status.ACCEPTED)
+    req = ExchangeRequest.objects.create(
+        sender=u1, receiver=u2, status=ExchangeRequest.Status.ACCEPTED
+    )
     start = timezone.now()
     session = Session.objects.create(
         exchange_request=req,

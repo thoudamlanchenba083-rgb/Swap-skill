@@ -1,68 +1,69 @@
-"""Shared Day-0 permission classes and current-student helper."""
-from rest_framework.exceptions import PermissionDenied
+"""Permission classes and auth helpers shared by every track.
+
+See docs/ROLES_AND_PERMISSIONS.md §2. Unauthenticated requests get 401 (DRF returns 401
+because JWTAuthentication supplies a WWW-Authenticate header); authenticated but
+disallowed requests get 403.
+"""
+
+from rest_framework.exceptions import NotAuthenticated, PermissionDenied
 from rest_framework.permissions import BasePermission
 
 
+def _is_active_verified_student(user) -> bool:
+    return bool(
+        user
+        and user.is_authenticated
+        and user.is_active
+        and user.is_verified
+        and user.role == "student"
+    )
+
+
 def get_current_student(request):
-    """Return the authenticated, verified student's profile or raise PermissionDenied."""
-    user = getattr(request, "user", None)
+    """Return the caller's StudentProfile or raise 401/403."""
+    user = request.user
     if not user or not user.is_authenticated:
-        raise PermissionDenied("Authentication is required.")
-    if not user.is_active or not user.is_verified:
-        raise PermissionDenied("Verified active student account is required.")
-    if user.role != "student":
-        raise PermissionDenied("Only student accounts may access this resource.")
+        raise NotAuthenticated()
+    if not _is_active_verified_student(user):
+        raise PermissionDenied("A verified student account is required.")
     profile = getattr(user, "profile", None)
     if profile is None:
-        raise PermissionDenied("Student profile does not exist.")
+        raise PermissionDenied("Student profile not found.")
     return profile
 
 
 class IsStudent(BasePermission):
-    """Allow access only to active, verified student accounts."""
+    """Authenticated, active, e-mail-verified student."""
 
-    message = "Verified active student account required."
+    message = "A verified student account is required."
 
-    def has_permission(self, request, view) -> bool:
-        user = request.user
-        return bool(
-            user
-            and user.is_authenticated
-            and user.is_active
-            and user.is_verified
-            and user.role == "student"
-        )
+    def has_permission(self, request, view):
+        return _is_active_verified_student(request.user)
 
 
 class IsAdmin(BasePermission):
-    """Allow access only to administrator accounts."""
+    message = "Administrator access required."
 
-    message = "Administrator privileges required."
-
-    def has_permission(self, request, view) -> bool:
+    def has_permission(self, request, view):
         user = request.user
-        return bool(
-            user
-            and user.is_authenticated
-            and user.is_active
-            and (user.role == "admin" or user.is_superuser)
-        )
+        return bool(user and user.is_authenticated and (user.role == "admin" or user.is_superuser))
 
 
 class IsOwner(BasePermission):
-    """Object-level check restricting mutation/access to the owning user."""
+    """Object-level: the object belongs to the caller.
+
+    Checks, in order: ``obj.user_id``, ``obj.student_id`` and finally ``obj.id`` (for
+    user/profile objects).
+    """
 
     message = "You do not have permission to access this resource."
 
-    def has_object_permission(self, request, view, obj) -> bool:
-        user_id = request.user.id
-        if hasattr(obj, "user_id"):
-            return obj.user_id == user_id
-        if hasattr(obj, "student_id"):
-            return obj.student_id == user_id
-        if hasattr(obj, "blocker_id"):
-            return obj.blocker_id == user_id
-        return getattr(obj, "id", None) == user_id
+    def has_object_permission(self, request, view, obj):
+        uid = request.user.id
+        for attr in ("user_id", "student_id"):
+            if hasattr(obj, attr):
+                return getattr(obj, attr) == uid
+        return getattr(obj, "id", None) == uid
 
 
 class IsParticipant(BasePermission):
