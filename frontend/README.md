@@ -1,24 +1,75 @@
-# SkillSwap Frontend
+# React + TypeScript + Vite
 
-> **Status:** Phase 1 Complete (Planning & Design). React + TypeScript + Vite scaffolding begins in **Phase 9 – Frontend Integration** (or Day 5 with OpenAPI mocks).
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Planned Architecture (`Phase 9+`)
+Currently, two official plugins are available:
 
-```text
-frontend/
-├── src/
-│   ├── api/            # Axios client (JWT interceptor + silent refresh) & OpenAPI-generated types
-│   ├── components/     # Shared UI primitives (Button, Input, Modal, Toast, Skeleton, EmptyState)
-│   ├── context/        # AuthContext, theme & layout state
-│   ├── hooks/          # TanStack Query hooks per domain
-│   ├── layouts/        # Desktop Sidebar + Mobile Bottom Navigation + ProtectedRoute
-│   ├── pages/          # All 15 screens (13 MVP + 2 V2 placeholders)
-│   └── main.tsx
-├── index.html
-├── package.json
-├── tailwind.config.ts
-├── tsconfig.json
-└── vite.config.ts
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
 ```
 
-See [docs/wireframes/README.md](../docs/wireframes/README.md) for all 15 screen specifications and responsive layouts (`375px`, `768px`, `1280px`).
+You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
