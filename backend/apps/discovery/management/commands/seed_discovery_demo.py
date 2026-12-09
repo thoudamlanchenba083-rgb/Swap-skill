@@ -1,4 +1,5 @@
 """Demo data for discovery testing/performance checks. NOT the Track 1 seed command."""
+
 import random
 
 from django.contrib.auth.hashers import make_password
@@ -47,10 +48,22 @@ class Command(BaseCommand):
         for u in users:
             picks = random.sample(skills, 6)
             for s in picks[:3]:
-                rows.append(StudentSkill(student=u, skill=s, skill_type="offered",
-                                         proficiency_level=random.randint(1, 5)))
+                rows.append(
+                    StudentSkill(
+                        student=u,
+                        skill=s,
+                        skill_type="offered",
+                        proficiency_level=random.randint(1, 5),
+                    )
+                )
             for s in picks[3:]:
-                rows.append(StudentSkill(student=u, skill=s, skill_type="wanted",
-                                         proficiency_level=random.randint(1, 5)))
+                rows.append(
+                    StudentSkill(
+                        student=u,
+                        skill=s,
+                        skill_type="wanted",
+                        proficiency_level=random.randint(1, 5),
+                    )
+                )
         StudentSkill.objects.bulk_create(rows)
         self.stdout.write(self.style.SUCCESS(f"Created {len(users)} demo students."))

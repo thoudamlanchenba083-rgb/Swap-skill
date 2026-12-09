@@ -14,7 +14,7 @@ def _first_message(details) -> str:
     if isinstance(details, dict):
         for value in details.values():
             return _first_message(value)
-    if isinstance(details, (list, tuple)) and details:
+    if isinstance(details, list | tuple) and details:
         return _first_message(details[0])
     return str(details)
 

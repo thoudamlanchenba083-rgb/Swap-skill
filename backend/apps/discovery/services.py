@@ -1,10 +1,12 @@
 """Discovery search (FR-04.x). One main query + one prefetch, regardless of page size."""
+
 from __future__ import annotations
 
+from django.db import connection
 from django.db.models import Case, Exists, IntegerField, OuterRef, Prefetch, Q, QuerySet, When
 
 from apps.profiles.models import StudentProfile
-from apps.skills.models import StudentSkill
+from apps.skills.models import Skill, StudentSkill
 from apps.skills.services import normalize_skill_name, resolve_category
 
 RELEVANCE = "relevance"
@@ -21,9 +23,29 @@ def get_blocked_user_ids(user) -> set:
     return set(impl(user))
 
 
+def _trigrams(text: str) -> set[str]:
+    padded = f"  {text} "
+    return {padded[i : i + 3] for i in range(max(0, len(padded) - 2))}
+
+
+def _trigram_similar_skill_ids(q: str, threshold: float = 0.3) -> list:
+    q_trigrams = _trigrams(q)
+    if not q_trigrams:
+        return []
+    matched = []
+    for skill_id, norm_name in Skill.objects.values_list("id", "normalized_name"):
+        s_trigrams = _trigrams(norm_name)
+        union = len(q_trigrams | s_trigrams)
+        if union and (len(q_trigrams & s_trigrams) / union) >= threshold:
+            matched.append(skill_id)
+    return matched
+
+
 def _skill_name_match(q: str) -> Q:
     # substring OR trigram similarity (typo tolerance, e.g. "pyton" -> "python")
-    return Q(skill__normalized_name__contains=q) | Q(skill__normalized_name__trigram_similar=q)
+    if connection.vendor == "postgresql":
+        return Q(skill__normalized_name__contains=q) | Q(skill__normalized_name__trigram_similar=q)
+    return Q(skill__normalized_name__contains=q) | Q(skill_id__in=_trigram_similar_skill_ids(q))
 
 
 def discover_students(
@@ -59,7 +81,10 @@ def discover_students(
 
     if nq:
         skill_hit = Exists(own.filter(_skill_name_match(nq)))
-        name_hit = Q(full_name__icontains=q.strip()) | Q(full_name__trigram_similar=q.strip())
+        if connection.vendor == "postgresql":
+            name_hit = Q(full_name__icontains=q.strip()) | Q(full_name__trigram_similar=q.strip())
+        else:
+            name_hit = Q(full_name__icontains=q.strip())
         # A name match still requires the student to have a skill that satisfies the filters.
         profiles = profiles.filter(Q(skill_hit) | (Q(name_hit) & Q(Exists(own))))
         profiles = profiles.annotate(

@@ -1,4 +1,4 @@
-﻿import uuid
+import uuid
 
 from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
@@ -47,15 +47,15 @@ class Skill(models.Model):
             ),
         ]
 
+    def __str__(self):
+        return self.name
+
     def save(self, *args, **kwargs):
         from .services import normalize_skill_name
 
         self.name = " ".join(self.name.split())
         self.normalized_name = normalize_skill_name(self.name)
         super().save(*args, **kwargs)
-
-    def __str__(self):
-        return self.name
 
 
 class SkillType(models.TextChoices):

@@ -1,4 +1,5 @@
 """Business logic for the skills app. Views stay thin; other apps import from here only."""
+
 from __future__ import annotations
 
 import uuid
@@ -24,12 +25,12 @@ def resolve_category(value) -> SkillCategory | None:
         return qs.get(id=uuid.UUID(str(value)))
     except ValueError:  # not a UUID -> treat as slug
         pass
-    except SkillCategory.DoesNotExist:
-        raise ValidationError({"category": "Unknown or inactive category."})
+    except SkillCategory.DoesNotExist as err:
+        raise ValidationError({"category": "Unknown or inactive category."}) from err
     try:
         return qs.get(slug=str(value))
-    except SkillCategory.DoesNotExist:
-        raise ValidationError({"category": "Unknown or inactive category."})
+    except SkillCategory.DoesNotExist as err:
+        raise ValidationError({"category": "Unknown or inactive category."}) from err
 
 
 def get_or_create_skill(name: str, category: SkillCategory | None = None) -> tuple[Skill, bool]:
@@ -80,7 +81,7 @@ def add_student_skill(
                 teaching_experience=teaching_experience,
                 learning_objective=learning_objective,
             )
-    except IntegrityError:
+    except IntegrityError as err:
         raise ValidationError(
             {"skill": f"You already have this skill listed as {skill_type}."}
-        )
+        ) from err

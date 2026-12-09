@@ -80,8 +80,12 @@ def test_list_skills_search_and_category_filter(api, categories):
 def test_add_by_name_creates_skill_and_link(api, me):
     r = api.post(
         "/api/v1/skills/my/",
-        {"skill_name": "Python", "skill_type": "offered", "proficiency_level": 4,
-         "teaching_experience": "2 yrs tutoring"},
+        {
+            "skill_name": "Python",
+            "skill_type": "offered",
+            "proficiency_level": 4,
+            "teaching_experience": "2 yrs tutoring",
+        },
         format="json",
     )
     assert r.status_code == 201, r.content
@@ -105,9 +109,12 @@ def test_duplicate_same_type_rejected_even_with_different_case(api):
     r = api.post("/api/v1/skills/my/", {**body, "skill_name": "PYTHON"}, format="json")
     assert r.status_code == 400
     # same skill as the other type is fine
-    assert api.post(
-        "/api/v1/skills/my/", {"skill_name": "python", "skill_type": "wanted"}, format="json"
-    ).status_code == 201
+    assert (
+        api.post(
+            "/api/v1/skills/my/", {"skill_name": "python", "skill_type": "wanted"}, format="json"
+        ).status_code
+        == 201
+    )
 
 
 @pytest.mark.parametrize(

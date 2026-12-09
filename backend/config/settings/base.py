@@ -1,4 +1,4 @@
-﻿"""Base settings shared by every environment."""
+"""Base settings shared by every environment."""
 
 from datetime import timedelta
 from pathlib import Path

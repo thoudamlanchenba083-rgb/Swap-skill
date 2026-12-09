@@ -1,4 +1,5 @@
 """Idempotent seed for skill categories and a starter skill catalogue."""
+
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 

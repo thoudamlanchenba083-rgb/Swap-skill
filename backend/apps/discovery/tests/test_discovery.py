@@ -1,4 +1,4 @@
-﻿import time
+import time
 
 import pytest
 from django.core.management import call_command
@@ -79,8 +79,9 @@ def test_filter_college(api, world):
 
 
 def test_combined_filters(api, world):
-    r = api.get(URL, {"q": "py", "college": "IIT Madras", "category": "programming",
-                      "proficiency_min": 4})
+    r = api.get(
+        URL, {"q": "py", "college": "IIT Madras", "category": "programming", "proficiency_min": 4}
+    )
     assert names(r) == ["Bala Iyer"]  # via Pytorch (level 4)
 
 
@@ -94,9 +95,9 @@ def test_relevance_exact_over_prefix_over_substring(api, make_student, give_skil
     x = make_student("X", avg_rating=1)
     y = make_student("Y", avg_rating=2)
     z = make_student("Z", avg_rating=5)
-    give_skill(x, "Java", "offered")          # exact
-    give_skill(y, "Javascript", "offered")    # prefix
-    give_skill(z, "Nodejava", "offered")      # substring, but best rating
+    give_skill(x, "Java", "offered")  # exact
+    give_skill(y, "Javascript", "offered")  # prefix
+    give_skill(z, "Nodejava", "offered")  # substring, but best rating
     assert names(api.get(URL, {"q": "java"})) == ["X", "Y", "Z"]
 
 
@@ -156,8 +157,13 @@ def test_pagination(api, make_student, give_skill):
 
 @pytest.mark.parametrize(
     "params",
-    [{"proficiency_min": 9}, {"proficiency_min": "x"}, {"skill_type": "nope"}, {"sort": "bad"},
-     {"category": "does-not-exist", "q": "a"}],
+    [
+        {"proficiency_min": 9},
+        {"proficiency_min": "x"},
+        {"skill_type": "nope"},
+        {"sort": "bad"},
+        {"category": "does-not-exist", "q": "a"},
+    ],
 )
 def test_invalid_params_400(api, world, params):
     assert api.get(URL, params).status_code == 400
