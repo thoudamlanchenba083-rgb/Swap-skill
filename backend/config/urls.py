@@ -1,4 +1,4 @@
-from django.conf import settings
+﻿from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
@@ -14,6 +14,8 @@ api_v1 = [
 # Phase 2 contract paths kept as aliases for the OpenAPI schema and Swagger UI.
 
 urlpatterns = [
+    path("api/v1/", include("apps.skills.urls")),
+    path("api/v1/", include("apps.discovery.urls")),
     path("django-admin/", admin.site.urls),
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema-root"),
