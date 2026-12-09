@@ -103,8 +103,8 @@ To enable parallel development without merge conflicts, each track owns specific
 - **Phase 1 (Days 1–3)**: Planning & Design *(Complete)*
 - **Phase 2 (Days 4–6)**: Backend Foundation (Django, 11 apps, 16-table schema, seed command, CI)
 - **Phase 3 (Days 7–9)**: Authentication & Profiles (JWT, college email allow-list, permissions) *(Implemented)*
-- **Phase 4 (Days 10–12)**: Skill Management & Discovery
-- **Phase 5 (Days 13–16)**: Matching Engine
+- **Phase 4 (Days 10–12)**: Skill Management & Discovery *(Implemented)*
+- **Phase 5 (Days 13–16)**: Matching Engine *(Implemented; availability factor stubbed until Phase 7)*
 - **Phase 6 (Days 17–18)**: Exchange Workflow
 - **Phase 7 (Days 19–21)**: Availability & Sessions
 - **Phase 8 (Days 22–23)**: Reviews & Dashboard
